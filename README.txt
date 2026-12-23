@@ -1,6 +1,6 @@
 GRE Word Flash - installable web app
 
-Files: index.html, words.json, manifest.webmanifest, sw.js, icons/
+Files: index.html (contains all the words), manifest.webmanifest, sw.js, icons/
 The app must be served over HTTPS (not opened as a file) for "Install" to appear.
 
 HOST IT FREE (pick one)
