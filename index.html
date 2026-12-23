@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a57e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GRE Flash">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>GRE Word Flash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one centered column, stage-coloured set tiles on home, a single large index-card in sessions. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --ink:#142033; --muted:#5b6678; --line:#dbe1ea;
+  --accent:#2a57e8; --accent-ink:#ffffff; --accent-soft:#e6ecfd;
+  --easy:#1b8a5f; --easy-soft:#e1f3ea; --med:#b8740a; --med-soft:#fbefd9; --hard:#c93b49; --hard-soft:#fbe4e7;
+  --good:#1b8a5f; --good-soft:#dff3e8; --bad:#c93b49; --bad-soft:#fbe4e7;
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e141d; --surface:#17202d; --ink:#e8edf5; --muted:#9aa6b8; --line:#2a3647;
+    --accent:#7ea0ff; --accent-ink:#0b1220; --accent-soft:#1d2b4d;
+    --easy:#4fd1a0; --easy-soft:#16322a; --med:#f0b04a; --med-soft:#3a2e15; --hard:#ff7b88; --hard-soft:#3b1b21;
+    --good:#4fd1a0; --good-soft:#16322a; --bad:#ff7b88; --bad-soft:#3b1b21;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e141d; --surface:#17202d; --ink:#e8edf5; --muted:#9aa6b8; --line:#2a3647;
+  --accent:#7ea0ff; --accent-ink:#0b1220; --accent-soft:#1d2b4d;
+  --easy:#4fd1a0; --easy-soft:#16322a; --med:#f0b04a; --med-soft:#3a2e15; --hard:#ff7b88; --hard-soft:#3b1b21;
+  --good:#4fd1a0; --good-soft:#16322a; --bad:#ff7b88; --bad-soft:#3b1b21;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.wrap{max-width:880px;margin:0 auto;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0 14px}
+.brand{font:700 22px/1 var(--display);letter-spacing:-.01em}
+.brand span{color:var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tab{border:0;background:transparent;padding:7px 11px;font-size:15px;border-radius:9px;font-weight:600;color:var(--muted)}
+.tab[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.btn{border:1px solid var(--line);background:var(--surface);padding:9px 16px;border-radius:10px;font-weight:600;transition:transform .08s,background .15s}
+.btn:hover{background:var(--accent-soft)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}
+.btn.small{padding:6px 11px;font-size:14px;border-radius:8px}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font:700 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.rules{margin:0 0 22px;padding:14px 18px;border-radius:14px;background:var(--accent-soft);display:grid;gap:4px;font-size:15px}
+.rules b{font-weight:700}
+.stage{margin:0 0 30px}
+.stage-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.stage-head h2{font-size:24px;display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 14px}
+.bar>i{display:block;height:100%;background:var(--c,var(--accent));border-radius:99px;transition:width .3s}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.tile h3{font-size:17px}
+.tile small{color:var(--muted)}
+.tile .row{gap:6px}
+.easy{--c:var(--easy);--cs:var(--easy-soft)} .medium{--c:var(--med);--cs:var(--med-soft)} .hard{--c:var(--hard);--cs:var(--hard-soft)}
+
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:var(--cs,var(--accent-soft));color:var(--c,var(--accent))}
+.chip.plain{background:var(--line);color:var(--muted)}
+.chip.rare{background:var(--med-soft);color:var(--med)}
+
+.session-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 6px;flex-wrap:wrap}
+.session-top .t{font-weight:700}
+.stage-line{border-left:5px solid var(--c);padding-left:12px}
+.flash{min-height:300px;display:grid;place-items:center;text-align:center;padding:28px 22px;border-radius:20px;border:1px solid var(--line);border-top:6px solid var(--c);background:var(--surface);cursor:pointer;width:100%;position:relative}
+.flash .word{font:700 clamp(34px,8vw,56px)/1.05 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
+.flash .alt{font-size:18px;color:var(--muted);margin-top:6px}
+.flash .def{font-size:clamp(19px,3.4vw,24px);line-height:1.4;max-width:34ch;margin:0 auto}
+.flash .hint{position:absolute;bottom:12px;left:0;right:0;font-size:13px;color:var(--muted)}
+.flash .tags{position:absolute;top:12px;left:14px;display:flex;gap:6px}
+.flash .tools{position:absolute;top:10px;right:10px;display:flex;gap:4px}
+.icon{border:0;background:transparent;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.icon:hover{background:var(--accent-soft);color:var(--accent)}
+.icon[aria-pressed="true"]{color:var(--med)}
+.icon svg{width:20px;height:20px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pair .btn{padding:14px}
+
+.q{padding:22px;border-radius:20px;border:1px solid var(--line);border-top:6px solid var(--c);background:var(--surface)}
+.q .label{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.q .prompt{font:700 clamp(28px,6vw,44px)/1.1 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere}
+.q .prompt.def{font:500 clamp(19px,3.4vw,23px)/1.4 var(--body);letter-spacing:0}
+.blank{display:inline-block;min-width:5em;border-bottom:3px solid var(--ink);margin:0 .2em;transform:translateY(2px)}
+.filled{font-weight:700;color:var(--good)}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);line-height:1.4}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt kbd{flex:none;font:600 13px var(--body);width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--line);color:var(--muted)}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt[disabled]{cursor:default}
+.idk{margin-top:12px;border:0;background:transparent;color:var(--muted);text-decoration:underline;padding:6px 2px}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;display:grid;gap:6px}
+.fb.ok{background:var(--good-soft)} .fb.no{background:var(--bad-soft)}
+.fb h3{font-size:19px}
+.fb .full{font-size:15px}
+.done{text-align:center;display:grid;gap:14px;justify-items:center;padding:36px 20px}
+.done h2{font-size:32px}
+.nums{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.nums .stat{min-width:130px;text-align:center}
+
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input[type=search],select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+input[type=search]{flex:1;min-width:180px}
+textarea{width:100%;min-height:120px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.list{display:grid;gap:6px}
+.wrow{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;display:grid;gap:4px}
+.wrow .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.wrow .w{font:700 18px var(--display);background:none;border:0;padding:0;text-align:left}
+.wrow .d{font-size:15px;color:var(--muted)}
+.wrow .d.hid{display:none}
+.banner{background:var(--med-soft);color:var(--med);padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:14px;font-weight:600}
+.err{padding:30px;text-align:center}
+@media (max-width:520px){.summary{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:10px 12px}.stat b{font-size:22px}.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">GRE Word <span>Flash</span></div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab" data-view="home" type="button">Manhattan Prep</button>
+      <button class="tab" data-view="review" type="button">Manhattan Review</button>
+      <button class="tab" data-view="list" type="button">Word list</button>
+      <button class="tab" data-view="backup" type="button">Backup</button>
+    </nav>
+  </header>
+  <div id="banner"></div>
+  <main id="app" aria-live="polite"><p class="muted err">Loading 995 words…</p></main>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='greflash.v1', SET_SIZE=25;
+function SRC(w){return w.src||'mp';}
+var OPT={style:'mixed'}, OKEY='greflash.opts';
+var STOP={}; 'about above after again against among because before being between could during every their there these those through under until where which while whose would other without within often into from with that this than then them they have been being very such only more most some also can may might must should shall will not for and the are was were its who whom whose one any own having doing'.split(' ').forEach(function(x){STOP[x]=1;});
+var KEYS={};
+var WORDS=[], BYID={}, P={}, S=null, VIEW='home', filt={q:'',st:'all',status:'all',src:'all'};
+var STAGES=[{k:'easy',name:'Easy',blurb:'Common words you probably half-know'},{k:'medium',name:'Medium',blurb:'Standard GRE vocabulary'},{k:'hard',name:'Hard',blurb:'Rare and tricky words'}];
+
+/* ---------- helpers ---------- */
+function el(tag,attrs){
+  var n=document.createElement(tag);
+  if(attrs){for(var k in attrs){var v=attrs[k];
+    if(k==='class')n.className=v;
+    else if(k==='text')n.textContent=v;
+    else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),v);
+    else if(v===true)n.setAttribute(k,'');
+    else if(v!==false&&v!=null)n.setAttribute(k,v);
+  }}
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null||c===false)continue;n.appendChild(typeof c==='string'?document.createTextNode(c):c);}
+  return n;
+}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function title(w){return w.w+(w.alt&&w.alt.length?' / '+w.alt.join(' / '):'');}
+function stageName(k){return k.charAt(0).toUpperCase()+k.slice(1);}
+var ICON={
+  speak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
+  starOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>'
+};
+function icon(svg,label,onclick,pressed){
+  var b=el('button',{class:'icon',type:'button','aria-label':label,title:label,onclick:function(e){e.stopPropagation();onclick(e);}});
+  b.innerHTML=svg; if(pressed!==undefined)b.setAttribute('aria-pressed',pressed?'true':'false');
+  return b;
+}
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}catch(e){}}
+
+/* ---------- storage ---------- */
+function loadO(){try{var o=JSON.parse(localStorage.getItem(OKEY)||'null');if(o&&(o.style==='mixed'||o.style==='meaning'||o.style==='fill'))OPT.style=o.style;}catch(e){}}
+function saveO(){try{localStorage.setItem(OKEY,JSON.stringify(OPT));}catch(e){}}
+function loadP(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);if(o&&typeof o==='object')P=o;}}catch(e){}}
+function saveP(){try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){banner('Progress could not be saved in this browser. Use Backup to copy it out.');}}
+function banner(t){var b=document.getElementById('banner');b.textContent='';if(t)b.appendChild(el('div',{class:'banner',text:t}));}
+function pg(id){return P[id]||{c:0,x:0,r:0,m:0,s:0};}
+function pw(id){return P[id]||(P[id]={c:0,x:0,r:0,m:0,s:0});}
+function isRare(w){return !!(w.rare||pg(w.id).s);}
+function status(w){var p=pg(w.id);return p.r>0?'reviewing':p.m?'mastered':'new';}
+function pendingWords(src){return WORDS.filter(function(w){return (!src||SRC(w)===src)&&pg(w.id).r>0;});}
+function setWords(st,n,src){return WORDS.filter(function(w){return SRC(w)===src&&w.st===st&&w.set===n;});}
+function stageWords(st,src){return WORDS.filter(function(w){return SRC(w)===src&&w.st===st;});}
+function masteredCount(a){return a.filter(function(w){return pg(w.id).m&&!pg(w.id).r;}).length;}
+
+/* ---------- navigation ---------- */
+function go(v){S=null;VIEW=v;render();window.scrollTo(0,0);}
+function render(){
+  var app=document.getElementById('app');app.textContent='';
+  document.querySelectorAll('.tab').forEach(function(t){
+    if(!S&&t.dataset.view===VIEW)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');
+  });
+  if(S&&S.mode==='learn')viewLearn(app);
+  else if(S&&S.mode==='quiz')viewQuiz(app);
+  else if(VIEW==='list')viewList(app);
+  else if(VIEW==='backup')viewBackup(app);
+  else if(VIEW==='review')viewHome(app);
+  else viewHome(app);
+}
+
+/* ---------- home ---------- */
+function viewHome(app){
+  var SK=VIEW==='review'?'mr':'mp', pref=SK==='mr'?'Review · ':'';
+  var pool=WORDS.filter(function(w){return SRC(w)===SK;});
+  var pend=pendingWords(SK).length, mast=masteredCount(pool);
+  app.appendChild(el('p',{class:'muted',style:'margin:0 0 12px'},SK==='mr'?'Your Manhattan Review notebook: '+pool.length+' words typed up from your handwritten pages, sorted into the same three stages.':'The Manhattan Prep 1000 GRE Words list: '+pool.length+' words in three stages.'));
+  app.appendChild(el('div',{class:'summary'},
+    stat(mast+' / '+pool.length,'words mastered'),
+    stat(String(pend),'waiting for review'),
+    stat(String(pool.filter(function(w){return pg(w.id).c+pg(w.id).x>0;}).length),'words attempted')));
+  if(pend){
+    app.appendChild(el('div',{class:'row',style:'margin-bottom:18px'},
+      el('button',{class:'btn primary',type:'button',onclick:function(){startQuiz(pendingWords(SK),pref+'Pending reviews','mixed');}},'Review '+pend+' pending word'+(pend>1?'s':'')),
+      el('span',{class:'muted',text:'Left over from earlier quizzes.'})));
+  }
+  app.appendChild(el('div',{class:'rules'},
+    el('div',null,el('b',null,'Wrong answer: '),'the word comes back 3 more times.'),
+    el('div',null,el('b',null,'Correct on a hard or rare word: '),'it comes back 2 more times.'),
+    el('div',null,el('b',null,'Correct on a common word: '),'mastered, no repeats. Tap the star on any card to treat a word as hard.')));
+  STAGES.forEach(function(s){
+    var ws=stageWords(s.k,SK), m=masteredCount(ws), nsets=Math.max.apply(null,ws.map(function(w){return w.set;}));
+    var sec=el('section',{class:'stage '+s.k});
+    sec.appendChild(el('div',{class:'stage-head'},
+      el('div',null,el('h2',null,el('span',{class:'dot'}),s.name+' words'),el('div',{class:'muted',text:s.blurb+' · '+ws.length+' words · '+nsets+' sets'})),
+      el('div',{class:'row'},
+        el('button',{class:'btn small',type:'button',onclick:function(){startQuiz(shuffle(ws.filter(function(w){return !pg(w.id).m||pg(w.id).r>0;})).slice(0,SET_SIZE),pref+s.name+' quiz','mixed');}},'Quiz 25 not yet mastered'))));
+    sec.appendChild(el('div',{class:'bar','aria-hidden':'true'},el('i',{style:'width:'+(100*m/ws.length)+'%'})));
+    var grid=el('div',{class:'sets'});
+    for(var n=1;n<=nsets;n++)(function(n){
+      var sw=setWords(s.k,n,SK), sm=masteredCount(sw);
+      grid.appendChild(el('div',{class:'tile'},
+        el('div',null,el('h3',null,'Set '+n),el('small',null,sw.length+' words · '+sm+' mastered')),
+        el('div',{class:'row'},
+          el('button',{class:'btn small',type:'button',onclick:function(){startLearn(sw,pref+s.name+' · Set '+n,s.k);}},'Learn'),
+          el('button',{class:'btn small primary',type:'button',onclick:function(){startQuiz(sw,pref+s.name+' · Set '+n,s.k);}},'Quiz'))));
+    })(n);
+    sec.appendChild(grid);app.appendChild(sec);
+  });
+}
+function stat(b,s){return el('div',{class:'stat'},el('b',null,b),el('span',null,s));}
+
+/* ---------- learn (flashcards) ---------- */
+function startLearn(words,name,stage){
+  S={mode:'learn',name:name,stage:stage,words:words,deck:shuffle(words).map(function(w){return w.id;}),flipped:false,total:words.length,known:0};
+  render();
+}
+function viewLearn(app){
+  var top=el('div',{class:'session-top'},
+    el('button',{class:'btn small ghost',type:'button',onclick:function(){go(VIEW);}},'← Exit'),
+    el('div',{class:'t',text:S.name+' · flashcards'}),
+    el('span',{class:'muted',text:S.known+' / '+S.total+' got it'}));
+  app.appendChild(top);
+  app.appendChild(el('div',{class:'bar '+(S.stage!=='mixed'?S.stage:''),'aria-hidden':'true'},el('i',{style:'width:'+(100*S.known/S.total)+'%'})));
+  if(!S.deck.length){
+    app.appendChild(el('div',{class:'card done'},el('h2',null,'Set complete'),el('p',{class:'muted',text:'You marked all '+S.total+' cards as known. Test yourself next.'}),
+      el('div',{class:'row'},el('button',{class:'btn primary',type:'button',onclick:function(){startQuiz(S.words,S.name,S.stage);}},'Quiz this set'),el('button',{class:'btn',type:'button',onclick:function(){go(VIEW);}},'Back to stages'))));
+    return;
+  }
+  var w=BYID[S.deck[0]];
+  var card=el('div',{class:'flash '+w.st,role:'button',tabindex:'0','aria-label':'Flip card',onclick:flip,onkeydown:function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}}});
+  var tags=el('div',{class:'tags'},el('span',{class:'chip '+w.st,text:stageName(w.st)}),isRare(w)?el('span',{class:'chip rare',text:'Rare / hard'}):null);
+  var tools=el('div',{class:'tools'},
+    icon(ICON.speak,'Pronounce',function(){speak(w.w);}),
+    icon(pg(w.id).s?ICON.star:ICON.starOff,'Mark as difficult',function(){toggleStar(w);render();},!!pg(w.id).s));
+  var body;
+  if(!S.flipped){body=el('div',null,el('div',{class:'word',text:w.w}),w.alt.length?el('div',{class:'alt',text:'also: '+w.alt.join(', ')}):null);}
+  else{body=el('div',null,el('div',{class:'muted',style:'font-weight:700;margin-bottom:10px',text:title(w)}),el('div',{class:'def',text:w.d}));}
+  card.appendChild(tags);card.appendChild(tools);card.appendChild(body);
+  card.appendChild(el('div',{class:'hint',text:S.flipped?'':'Tap or press Space to reveal the meaning'}));
+  app.appendChild(card);
+  var pair=el('div',{class:'pair'},
+    el('button',{class:'btn',type:'button',onclick:function(){rate(false);}},'Still learning  (←)'),
+    el('button',{class:'btn primary',type:'button',onclick:function(){rate(true);}},'Got it  (→)'));
+  app.appendChild(pair);
+  app.appendChild(el('p',{class:'muted',style:'text-align:center;font-size:14px',text:S.deck.length+' card'+(S.deck.length>1?'s':'')+' left in this round. “Still learning” cards come around again.'}));
+}
+function flip(){if(S&&S.mode==='learn'){S.flipped=!S.flipped;render();}}
+function rate(known){
+  if(!S||S.mode!=='learn'||!S.deck.length)return;
+  var id=S.deck.shift();
+  if(known)S.known++;else S.deck.push(id);
+  S.flipped=false;render();
+}
+function toggleStar(w){var p=pw(w.id);p.s=p.s?0:1;saveP();}
+
+/* ---------- quiz ---------- */
+function startQuiz(words,name,stage){
+  if(!words.length){banner('Nothing to quiz here yet.');return;}
+  var base=words.filter(function(w){return !pg(w.id).m||pg(w.id).r>0;});
+  var practice=false;
+  if(!base.length){base=words;practice=true;}   // everything mastered: allow practice
+  var q=shuffle(base).map(function(w){var p=pg(w.id);return {id:w.id,left:p.r>0?p.r:0,kind:p.r>0?'rev':'new'};});
+  S={mode:'quiz',name:name+(practice?' · practice':''),stage:stage,queue:q,total:q.length,cleared:0,
+     firstTry:0,firstTotal:0,answers:0,correct:0,missed:{},tough:{},cur:null,q:null,answered:null};
+  nextQ();
+}
+function nextQ(){
+  if(!S.queue.length){S.cur=null;S.q=null;render();return;}
+  S.cur=S.queue.shift();S.answered=null;
+  var w=BYID[S.cur.id];
+  var dir=pickDir(S.cur,w);
+  var cand=shuffle(WORDS.filter(function(x){return SRC(x)===SRC(w)&&x.st===w.st&&x.id!==w.id&&x.d!==w.d;}));
+  var wk=keysOf(w);
+  var far=cand.filter(function(x){var k=keysOf(x);for(var t in k)if(wk[t])return false;return true;});
+  var pool=far.slice(0,3);
+  if(pool.length<3)cand.forEach(function(x){if(pool.length<3&&pool.indexOf(x)<0)pool.push(x);});
+  S.q={w:w,dir:dir,opts:shuffle([w].concat(pool))};
+  render();
+}
+function keysOf(w){
+  if(KEYS[w.id])return KEYS[w.id];
+  var k={};(w.d.toLowerCase().match(/[a-z]{5,}/g)||[]).forEach(function(t){if(!STOP[t])k[t.replace(/(ing|ed|es|s|ly)$/,'')]=1;});
+  return KEYS[w.id]=k;
+}
+function pickDir(e,w){
+  var hasS=!!w.s,m=OPT.style;
+  if(m==='fill'&&hasS)return 'fill';
+  if(m==='meaning'||!hasS)return e.kind==='new'?'w2d':(e.left%2===1?'d2w':'w2d');
+  if(e.kind==='new')return Math.random()<0.5?'fill':'w2d';
+  return e.left===2?'d2w':'fill';
+}
+function sentence(w,fill){
+  var parts=w.s.split('_____'),f=document.createDocumentFragment();
+  f.appendChild(document.createTextNode(parts[0]));
+  f.appendChild(fill?el('b',{class:'filled',text:fill}):el('span',{class:'blank','aria-label':'blank'}));
+  f.appendChild(document.createTextNode(parts[1]||''));
+  return f;
+}
+function insertBack(e){
+  var gap=3+Math.floor(Math.random()*3);
+  S.queue.splice(Math.min(gap,S.queue.length),0,e);
+}
+function answer(idx){
+  if(S.answered)return;
+  var q=S.q,e=S.cur,w=q.w,p=pw(w.id);
+  var ok=idx>=0&&q.opts[idx].id===w.id;
+  var msg,kind;
+  S.answers++;if(ok)S.correct++;
+  if(e.kind==='new'){
+    S.firstTotal++;if(ok)S.firstTry++;
+    if(!ok){p.x++;e.left=3;e.kind='rev';S.missed[w.id]=1;insertBack(e);msg='Missed. This word comes back 3 more times.';}
+    else{p.c++;
+      if(isRare(w)){e.left=2;e.kind='rev';S.tough[w.id]=1;insertBack(e);msg='Correct, but it is a hard or rare word. It comes back 2 more times.';}
+      else{e.left=0;S.cleared++;p.m=1;msg='Correct. Common word, so it is mastered.';}}
+  }else{
+    if(ok){p.c++;e.left--;
+      if(e.left<=0){S.cleared++;p.m=1;msg='Correct. Reviews finished, word mastered.';}
+      else{insertBack(e);msg='Correct. '+e.left+' more review'+(e.left>1?'s':'')+' to go.';}}
+    else{p.x++;e.left=3;S.missed[w.id]=1;insertBack(e);msg='Missed again. The count resets to 3 reviews.';}
+  }
+  p.r=e.left>0?e.left:0;
+  if(p.r>0)p.m=0;
+  saveP();
+  S.answered={idx:idx,ok:ok,msg:msg};
+  render();
+}
+function viewQuiz(app){
+  var top=el('div',{class:'session-top'},
+    el('button',{class:'btn small ghost',type:'button',onclick:function(){go(VIEW);}},'← Exit (progress is saved)'),
+    el('div',{class:'t',text:S.name+' · quiz'}));
+  app.appendChild(top);
+  var queued=S.queue.filter(function(e){return e.left>0;}).length;
+  var st=S.stage==='mixed'&&S.q?S.q.w.st:S.stage;
+  app.appendChild(el('div',{class:'bar '+st,'aria-hidden':'true'},el('i',{style:'width:'+(100*S.cleared/S.total)+'%'})));
+  app.appendChild(el('div',{class:'row muted',style:'justify-content:space-between;font-size:14px;margin-bottom:10px'},
+    el('span',{text:S.cleared+' of '+S.total+' words cleared'}),
+    el('span',{text:queued+' review'+(queued===1?'':'s')+' queued'})));
+  if(!S.q){viewSummary(app);return;}
+  var q=S.q,w=q.w,e=S.cur;
+  var card=el('div',{class:'q '+w.st});
+  var label=el('div',{class:'label'},
+    el('span',{class:'chip '+w.st,text:stageName(w.st)}),
+    isRare(w)?el('span',{class:'chip rare',text:'Rare / hard'}):null,
+    e.kind==='rev'?el('span',{class:'chip plain',text:'Review · '+e.left+' left'}):el('span',{class:'chip plain',text:'New'}),
+    q.dir==='fill'?el('span',{class:'chip plain',text:'Fill in the blank'}):null,
+    el('span',{style:'flex:1'}),
+    icon(pg(w.id).s?ICON.star:ICON.starOff,'Mark as difficult',function(){toggleStar(w);render();},!!pg(w.id).s));
+  if(q.dir==='w2d')label.insertBefore(icon(ICON.speak,'Pronounce',function(){speak(w.w);}),label.lastChild);
+  card.appendChild(label);
+  if(q.dir==='w2d'){
+    card.appendChild(el('div',{class:'prompt',text:title(w)}));
+    card.appendChild(el('div',{class:'muted',style:'margin-top:6px',text:'Which meaning fits?'}));
+  }else if(q.dir==='fill'){
+    var sp=el('div',{class:'prompt def'});sp.appendChild(sentence(w,null));card.appendChild(sp);
+    card.appendChild(el('div',{class:'muted',style:'margin-top:6px',text:'Which word completes the sentence?'}));
+  }else{
+    card.appendChild(el('div',{class:'prompt def',text:w.d}));
+    card.appendChild(el('div',{class:'muted',style:'margin-top:6px',text:'Which word fits this meaning?'}));
+  }
+  var opts=el('div',{class:'opts',role:'group','aria-label':'Answers'});
+  q.opts.forEach(function(o,i){
+    var cls='opt';
+    if(S.answered){if(o.id===w.id)cls+=' right';else if(i===S.answered.idx)cls+=' wrong';}
+    var b=el('button',{class:cls,type:'button',disabled:!!S.answered,onclick:function(){answer(i);}},
+      el('kbd',{text:String(i+1)}),el('span',{text:q.dir==='w2d'?o.d:title(o)}));
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+  if(!S.answered){
+    card.appendChild(el('button',{class:'idk',type:'button',onclick:function(){answer(-1);}},"I don't know (0)"));
+  }else{
+    var a=S.answered;
+    card.appendChild(el('div',{class:'fb '+(a.ok?'ok':'no'),role:'status'},
+      el('h3',{text:a.ok?'Correct':(a.idx<0?'Not known':'Not quite')}),
+      q.dir==='fill'?(function(){var d=el('div',{class:'full',style:'font-style:italic'});d.appendChild(sentence(w,w.w));return d;})():null,
+      el('div',{class:'full'},el('b',{text:title(w)+': '}),w.d),
+      el('div',{text:a.msg}),
+      el('div',{class:'row',style:'margin-top:6px'},el('button',{class:'btn primary',type:'button',id:'nextbtn',onclick:nextQ},'Next  (Enter)'))));
+  }
+  app.appendChild(card);
+  if(S.answered){var nb=document.getElementById('nextbtn');if(nb)nb.focus({preventScroll:true});}
+}
+function viewSummary(app){
+  var missed=Object.keys(S.missed).length, tough=Object.keys(S.tough).length;
+  var acc=S.answers?Math.round(100*S.correct/S.answers):0;
+  var first=S.firstTotal?Math.round(100*S.firstTry/S.firstTotal):0;
+  var d=el('div',{class:'card done'},
+    el('h2',null,'Round complete'),
+    el('p',{class:'muted',text:'Every word in this round has been cleared, including all required reviews.'}),
+    el('div',{class:'nums'},
+      stat(first+'%','first-try accuracy'),
+      stat(String(S.answers),'questions answered'),
+      stat(String(missed),'words you missed'),
+      stat(String(tough),'hard words reviewed twice')),
+    el('div',{class:'row',style:'justify-content:center'},
+      el('button',{class:'btn primary',type:'button',onclick:function(){go(VIEW);}},'Back to stages'),
+      el('button',{class:'btn',type:'button',onclick:function(){go('list');}},'Browse word list')));
+  app.appendChild(d);
+}
+
+/* ---------- word list ---------- */
+function viewList(app){
+  var q=el('input',{type:'search',id:'q',placeholder:'Search words or meanings',value:filt.q,'aria-label':'Search',oninput:function(e){filt.q=e.target.value;drawRows();}});
+  var st=el('select',{id:'fst','aria-label':'Stage',onchange:function(e){filt.st=e.target.value;drawRows();}},
+    opt('all','All stages',filt.st),opt('easy','Easy',filt.st),opt('medium','Medium',filt.st),opt('hard','Hard',filt.st));
+  var ss=el('select',{id:'fss','aria-label':'Status',onchange:function(e){filt.status=e.target.value;drawRows();}},
+    opt('all','Any status',filt.status),opt('new','Not mastered yet',filt.status),opt('reviewing','Reviewing',filt.status),opt('mastered','Mastered',filt.status),opt('starred','Starred',filt.status));
+  var sr=el('select',{id:'fsr','aria-label':'List',onchange:function(e){filt.src=e.target.value;drawRows();}},opt('all','Both lists',filt.src),opt('mp','Manhattan Prep',filt.src),opt('mr','Manhattan Review',filt.src));
+  app.appendChild(el('div',{class:'filters'},q,sr,st,ss));
+  var cnt=el('p',{class:'muted',id:'cnt'});app.appendChild(cnt);
+  var list=el('div',{class:'list',id:'rows'});app.appendChild(list);
+  drawRows();
+  function opt(v,t,cur){return el('option',{value:v,selected:v===cur},t);}
+}
+function drawRows(){
+  var list=document.getElementById('rows');if(!list)return;list.textContent='';
+  var q=filt.q.trim().toLowerCase(),n=0,frag=document.createDocumentFragment();
+  WORDS.forEach(function(w){
+    if(filt.src!=='all'&&SRC(w)!==filt.src)return;
+    if(filt.st!=='all'&&w.st!==filt.st)return;
+    var s=status(w);
+    if(filt.status==='starred'){if(!pg(w.id).s)return;}
+    else if(filt.status==='new'){if(s==='mastered')return;}
+    else if(filt.status!=='all'&&s!==filt.status)return;
+    if(q&&(w.w+' '+w.alt.join(' ')+' '+w.d).toLowerCase().indexOf(q)<0)return;
+    n++;
+    var d=el('div',{class:'d hid',text:w.d});
+    var btn=el('button',{class:'w',type:'button','aria-expanded':'false',onclick:function(){var h=d.classList.toggle('hid');btn.setAttribute('aria-expanded',h?'false':'true');}},title(w));
+    var star=icon(pg(w.id).s?ICON.star:ICON.starOff,'Mark as difficult',function(){toggleStar(w);drawRows();},!!pg(w.id).s);
+    frag.appendChild(el('div',{class:'wrow '+w.st},
+      el('div',{class:'h'},btn,el('div',{class:'row',style:'gap:6px'},
+        SRC(w)==='mr'?el('span',{class:'chip plain',text:'Review'}):null,el('span',{class:'chip '+w.st,text:stageName(w.st)+' · Set '+w.set}),
+        s==='mastered'?el('span',{class:'chip',style:'--c:var(--good);--cs:var(--good-soft)',text:'Mastered'}):s==='reviewing'?el('span',{class:'chip rare',text:'Reviewing · '+pg(w.id).r}):null,
+        star)),d));
+  });
+  list.appendChild(frag);
+  document.getElementById('cnt').textContent=n+' word'+(n===1?'':'s')+' shown. Tap a word to see its meaning.';
+}
+
+/* ---------- backup ---------- */
+function viewBackup(app){
+  var out=el('textarea',{readonly:true,id:'exp','aria-label':'Progress backup text'});out.value=JSON.stringify(P);
+  var inp=el('textarea',{id:'imp',placeholder:'Paste a backup here','aria-label':'Paste backup'});
+  var msg=el('p',{class:'muted',id:'bmsg'});
+  var rs=el('div',{class:'row'});
+  function resetBtn(){rs.textContent='';rs.appendChild(el('button',{class:'btn',type:'button',onclick:function(){
+    rs.textContent='';rs.appendChild(el('span',{text:'Erase all progress and stars?'}));
+    rs.appendChild(el('button',{class:'btn small',type:'button',style:'color:var(--bad)',onclick:function(){P={};saveP();out.value='{}';msg.textContent='Progress erased.';resetBtn();}},'Yes, erase'));
+    rs.appendChild(el('button',{class:'btn small',type:'button',onclick:resetBtn},'Cancel'));
+  }},'Reset progress'));}
+  resetBtn();
+  var sty=el('select',{id:'qstyle','aria-label':'Question style',onchange:function(e){OPT.style=e.target.value;saveO();}},
+    el('option',{value:'mixed',selected:OPT.style==='mixed'},'Mixed (meanings and fill-in-the-blank)'),
+    el('option',{value:'meaning',selected:OPT.style==='meaning'},'Meanings only'),
+    el('option',{value:'fill',selected:OPT.style==='fill'},'Fill-in-the-blank sentences only'));
+  app.appendChild(el('div',{class:'card',style:'display:grid;gap:10px;margin-bottom:14px'},
+    el('h2',{style:'font-size:22px',text:'Quiz style'}),
+    el('p',{class:'muted',style:'margin:0',text:'Applies to your next quiz. Words without a sentence use meaning questions.'}),sty));
+  app.appendChild(el('div',{class:'card',style:'display:grid;gap:12px'},
+    el('h2',{style:'font-size:22px',text:'Back up your progress'}),
+    el('p',{class:'muted',style:'margin:0',text:'Progress is saved in this browser. Copy the text below somewhere safe to move it to another device or keep a backup.'}),
+    out,
+    el('div',{class:'row'},el('button',{class:'btn primary',type:'button',onclick:function(){
+      out.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+      try{navigator.clipboard.writeText(out.value).then(function(){msg.textContent='Copied.';},function(){msg.textContent=ok?'Copied.':'Select the text and copy it manually.';});}catch(e){msg.textContent=ok?'Copied.':'Select the text and copy it manually.';}
+    }},'Copy backup')),
+    el('h2',{style:'font-size:22px;margin-top:10px',text:'Restore'}),
+    inp,
+    el('div',{class:'row'},el('button',{class:'btn',type:'button',onclick:function(){
+      try{var o=JSON.parse(inp.value);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;
+        var clean={};Object.keys(o).forEach(function(k){if(BYID[k]&&o[k]&&typeof o[k]==='object'){var v=o[k];clean[k]={c:+v.c||0,x:+v.x||0,r:Math.min(3,Math.max(0,+v.r||0)),m:v.m?1:0,s:v.s?1:0};}});
+        P=clean;saveP();out.value=JSON.stringify(P);msg.textContent='Restored '+Object.keys(clean).length+' words.';
+      }catch(e){msg.textContent='That text is not a valid backup.';}
+    }},'Restore from text')),
+    msg,rs));
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',function(e){
+  if(!S||e.metaKey||e.ctrlKey||e.altKey)return;
+  var t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+  if(S.mode==='learn'){
+    if(e.key==='ArrowLeft'){rate(false);}
+    else if(e.key==='ArrowRight'){rate(true);}
+    else if(e.key===' '&&t!=='BUTTON'&&!(e.target.closest&&e.target.closest('.flash'))){e.preventDefault();flip();}
+  }else if(S.mode==='quiz'&&S.q){
+    if(!S.answered){
+      if(e.key>='1'&&e.key<='4'){var i=+e.key-1;if(i<S.q.opts.length)answer(i);}
+      else if(e.key==='0')answer(-1);
+    }else if(e.key==='Enter'){e.preventDefault();nextQ();}
+  }
+});
+
+/* ---------- boot ---------- */
+document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){go(t.dataset.view);});});
+loadP();loadO();
+try{if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(function(){});}}catch(e){}
+fetch('words.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(a){
+  WORDS=a;a.forEach(function(w){BYID[w.id]=w;});
+  render();
+}).catch(function(){
+  var app=document.getElementById('app');app.textContent='';
+  app.appendChild(el('p',{class:'err',text:'The word list could not be loaded. Reload the page to try again.'}));
+});
+})();
+</script>
+</body>
+</html>
